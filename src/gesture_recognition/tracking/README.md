@@ -67,14 +67,15 @@ B 的函数就绪后，通过 --classifier 包名.模块名:函数名 指定，�
 
 ## Git 提交
 
-开发分支为 codex/zqq-tracking。确认实测结果后，在仓库根目录检查并提交本模块。
+开发分支为 feature/zqq。确认实测结果后，在仓库根目录检查并提交本模块。
 
 ```powershell
 git status
 git add src/gesture_recognition/tracking
 git commit -m "Add zqq camera tracking and landmark export"
-git push -u origin codex/zqq-tracking
+git push -u origin feature/zqq
 ```
 
 推送后在 GitHub 发起该分支到 main 的 Pull Request，邀请组员检查。数据与模型按仓库现有规则留在本地。
+
 

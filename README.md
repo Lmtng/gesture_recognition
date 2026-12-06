@@ -199,3 +199,7 @@ pip install -r requirements.txt
 - 修改依赖时同步更新 environment.yml、`requirements.txt` 和本文件。
 - 不提交 .idea、虚拟环境、个人设置、密钥或未经确认的大型数据文件。
 - 提交前检查变更列表和 .gitignore 是否生效。
+
+## 成员 B 实现与实验结果
+
+已实现两种关键点分类方法及离线评估流程，详见[成员 B 实验报告与复现说明](docs/member_b.md)。400 张图像的 HaGRID 预实验已完成：在 200 张留出测试图像上，位置法正确率为 85.5%，夹角法为 84.5%，分母均包含待判定和漏检。成员 A 摄像头联调仍待完成。自动化测试通过不能代替识别效果验证。OpenCV 使用 MediaPipe 所需的 contrib 包，避免多个包覆盖同一 cv2 模块。

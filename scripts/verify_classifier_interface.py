@@ -10,7 +10,7 @@ from gesture_recognition.classification import classify_gesture
 
 
 def main():
-    fixture = json.loads(Path('tests/fixtures/gesture_samples.json').read_text())
+    fixture = json.loads(Path('tests/fixtures/gesture_samples.json').read_text(encoding='utf-8'))
     checked = 0
     for sample in fixture['samples']:
         hand = landmark_pb2.NormalizedLandmarkList(
@@ -20,7 +20,7 @@ def main():
             if actual != expected:
                 raise AssertionError(f"{sample['image_id']} / {method}: {actual} != {expected}")
             checked += 1
-    print(f'共 {len(fixture["samples"])} 个手势样本，{checked} 项接口检查通过。')
+    print(f'{len(fixture["samples"])} gesture samples: {checked} interface checks passed.')
 
 
 if __name__ == '__main__':

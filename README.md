@@ -17,24 +17,26 @@
 ```text
 gesture_recognition/
 ├── data/
-│   ├── raw/                         # 原始图像和数据集样本
-│   │   └── .gitkeep
-│   ├── processed/                   # 处理后的关键点、标签和实验数据
-│   │   └── .gitkeep
-│   └── README.md                    # 数据来源、目录约定和标签说明
-├── docs/                             # 项目方案、会议记录和实验材料
-├── models/                           # 三维手模型及模型参数
-│   └── .gitkeep
+│   ├── raw/                         # C 的样例图像；B 的数据需按说明准备
+│   ├── processed/                   # C 的关键点；B 的实验数据需按说明准备
+│   └── README.md                    # 数据来源、共享状态和目录约定
+├── docs/                            # A/B/C 实验记录与映射材料
+├── models/                          # MediaPipe hand_landmarker.task（外部资源）
 ├── src/
 │   └── gesture_recognition/
-│       └── __init__.py              # Python 包初始化文件
-├── tests/                            # 测试代码
+│       ├── classification.py        # B：四类手势规则分类
+│       ├── experiment.py             # B：数据划分与评估
+│       ├── extract.py                # B：关键点提取
+│       └── tracking/                 # A：摄像头跟踪、保存与复画
+├── NIMBLE_model/                     # C：单图拟合代码；大模型资产需另行准备
+├── scripts/                          # 接口验证、资源检查和报告工具
+├── tests/                            # 自动化测试与接口样例
 ├── .gitignore
 ├── environment.yml                   # Conda 环境配置
 ├── requirements.txt                  # pip/venv 环境配置
 └── README.md
 ```
-随着功能开发，程序模块将放入 src/gesture_recognition/。数据集、模型文件和实验生成文件应按 .gitignore 规则管理；大型数据文件不直接提交到 GitHub。
+模型和实验数据是否已包含在仓库中，以“资源检查与复现”中的检查结果为准；不要仅凭目录说明判断文件已共享。
 
 ## 项目工作流程
 
@@ -192,6 +194,36 @@ pip install -r requirements.txt
 
 在 PyCharm 中，可以打开项目后通过 Settings / Preferences → Project → Python Interpreter 创建 .venv，或选择已有的 Conda 环境。
 
+## 资源检查与复现
+
+从仓库根目录运行下面的命令，集中检查摄像头模型、B 的 HaGRID 预实验数据和 NIMBLE 模型资产是否已准备：
+
+```powershell
+python scripts/check_assets.py
+```
+
+用下面的脚本按需下载并准备公开资源。脚本校验 SHA-256，已有且校验通过的文件会跳过；大文件下载中断后会尝试续传。HaGRID 默认保留压缩包，之后可以复用，不会重复下载。
+
+```powershell
+# 下载摄像头检测模型（约 8 MB）
+python scripts/download_assets.py --assets camera
+
+# 下载 HaGRID 压缩包（约 1.01 GB），并按实验配置准备 400 张样本
+python scripts/download_assets.py --assets hagrid
+
+# 同时准备上面两项
+python scripts/download_assets.py --assets all
+
+# 只看下载来源、目标路径和大致体积，不联网、不写文件
+python scripts/download_assets.py --assets all --dry-run
+```
+
+HaGRID 镜像采用 CC-BY-SA-4.0 许可，使用或再分发时需保留来源和许可信息；下载及样本选择流程见[成员 B 说明](docs/member_b.md)。MediaPipe 模型从 Google 官方存储下载。NIMBLE 资产未纳入自动下载：官方项目以独立模型资产提供，需按[成员 C 说明](docs/三维手模型与单图姿态拟合/member_c.md)获取并放入 `NIMBLE_model/assets/`。脚本不会自动下载或解压 NIMBLE 资产。
+
+下载后运行 `python scripts/check_assets.py` 检查资源是否齐备。`--force` 会替换校验不符的下载文件或重新生成 HaGRID 处理结果；使用前请确认保留了需要的数据。脚本默认不使用 `--force`。
+
+当前 B 的 HaGRID 预实验图像、划分清单和关键点缓存没有包含在仓库中；新克隆后需先下载并准备资源，才能复现报告里的 400 张图像实验。
+
 ## Git 协作约定
 
 - main 分支用于保存经过检查的稳定版本。
@@ -202,7 +234,7 @@ pip install -r requirements.txt
 
 ## 成员 B 实现与实验结果
 
-已实现两种关键点分类方法及离线评估流程，详见[成员 B 实验报告与复现说明](docs/member_b.md)。400 张图像的 HaGRID 预实验已完成：在 200 张留出测试图像上，位置法正确率为 85.5%，夹角法为 84.5%，分母均包含待判定和漏检。成员 A 摄像头联调仍待完成。自动化测试通过不能代替识别效果验证。OpenCV 使用 MediaPipe 所需的 contrib 包，避免多个包覆盖同一 cv2 模块。
+已实现两种关键点分类方法及离线评估流程，详见[成员 B 实验报告与复现说明](docs/member_b.md)。报告记录的 400 张图像预实验在 200 张留出测试图像上，位置法正确率为 85.5%，夹角法为 84.5%，分母均包含待判定和漏检；但这些实验数据目前未随仓库共享。A 的摄像头与关键点跟踪代码已合并，B 的分类器接口样例检查通过；真实摄像头场景仍需实际设备验收。自动化测试通过不能替代识别效果验证。OpenCV 使用 MediaPipe 所需的 contrib 包，避免多个包覆盖同一 cv2 模块。
 
 ## 成员 C：NIMBLE 单图手部姿态拟合
 

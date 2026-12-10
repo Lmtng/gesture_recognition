@@ -35,9 +35,15 @@ python -m gesture_recognition.tracking.redraw '.\data\processed\zqq\实际文件
 
 ## 成员 B 的函数接口
 
-约定 classify(points, width, height) 返回 palm、fist、one、peace 或 unknown。points 就是上述 landmarks 列表，即含 id、x、y、z 的 21 个字典。每只手分别调用。B 可以写适配函数来接入自己已有的数据表示。
+分类器接口已由成员 B 实现。摄像头程序对每只手调用 `classify_gesture(points, width, height)`；`points` 是含 `id`、`x`、`y`、`z` 的 21 个字典，返回 `palm`、`fist`、`one`、`peace` 或 `unknown`。
 
-B 的函数就绪后，通过 --classifier 包名.模块名:函数名 指定，例如 --classifier gesture_recognition.classification:classify。该路径需指向 B 实际提交的函数。未传此参数时画面仅显示手侧和关键点。
+启用实时分类时使用已合并的函数路径：
+
+```powershell
+python -m gesture_recognition.tracking.camera --classifier gesture_recognition.classification:classify_gesture
+```
+
+未传 `--classifier` 时画面仅显示手侧和关键点。当前接口样例验证已通过；摄像头实际运行仍需要 `models/hand_landmarker.task` 和可用摄像头。
 
 ## 场景验收记录
 
@@ -67,7 +73,7 @@ B 的函数就绪后，通过 --classifier 包名.模块名:函数名 指定，�
 
 ## Git 提交
 
-开发分支为 feature/zqq。确认实测结果后，在仓库根目录检查并提交本模块。
+本模块代码已合并到集成分支。后续修改请从团队当前集成分支创建新的功能分支，并在提交前检查实际摄像头验收记录。
 
 ```powershell
 git status

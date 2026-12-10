@@ -1,0 +1,17 @@
+{
+  "image": "..\\data\\raw\\c_samples\\c_hand_01.jpg",
+  "valid_landmarks": 21,
+  "before": {
+    "mean_error_px": 126.33780990632798,
+    "rmse_px": 153.90786580660154,
+    "definition": "pose coefficients fixed at zero; global rotation, scale, and translation optimized"
+  },
+  "after": {
+    "mean_error_px": 32.49898235475566,
+    "rmse_px": 44.875229141210944,
+    "definition": "pose coefficients and global rotation, scale, and translation optimized"
+  },
+  "mean_error_reduction_px": 93.83882755157231,
+  "mean_error_reduction_percent": 74.27612337205169,
+  "same_target_points_and_mapping": true
+}

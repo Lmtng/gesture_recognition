@@ -1,0 +1,22 @@
+mediapipe_id,mediapipe_name,nimble_joint_id,nimble_joint_name,used_for_fit,note
+0,wrist,0,carpal,yes,shared wrist root
+1,thumb_CMC,1,met1,yes,thumb correspondence
+2,thumb_MCP,2,pro1,yes,thumb correspondence
+3,thumb_IP,3,dis1,yes,thumb correspondence
+4,thumb_tip,4,dis1_end,yes,thumb correspondence
+5,index_MCP,6,pro2,yes,skip NIMBLE joint 5 metacarpal base
+6,index_PIP,7,int2,yes,index finger correspondence
+7,index_DIP,8,dis2,yes,index finger correspondence
+8,index_tip,9,dis2_end,yes,index finger correspondence
+9,middle_MCP,11,pro3,yes,skip NIMBLE joint 10 metacarpal base
+10,middle_PIP,12,int3,yes,middle finger correspondence
+11,middle_DIP,13,dis3,yes,middle finger correspondence
+12,middle_tip,14,dis3_end,yes,middle finger correspondence
+13,ring_MCP,16,pro4,yes,skip NIMBLE joint 15 metacarpal base
+14,ring_PIP,17,int4,yes,ring finger correspondence
+15,ring_DIP,18,dis4,yes,ring finger correspondence
+16,ring_tip,19,dis4_end,yes,ring finger correspondence
+17,pinky_MCP,21,pro5,yes,skip NIMBLE joint 20 metacarpal base
+18,pinky_PIP,22,int5,yes,pinky finger correspondence
+19,pinky_DIP,23,dis5,yes,pinky finger correspondence
+20,pinky_tip,24,dis5_end,yes,pinky finger correspondence

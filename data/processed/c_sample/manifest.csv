@@ -1,0 +1,2 @@
+image_id,image_path,participant_id,label,x1,y1,x2,y2
+c_hand_01,data/raw/c_samples/c_hand_01.jpg,c_owner,palm,0,0,3264,2448

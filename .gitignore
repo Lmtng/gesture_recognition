@@ -8,8 +8,24 @@ __pycache__/
 
 data/*
 !data/README.md
+!data/raw/
+data/raw/*
+!data/raw/c_samples/
+data/raw/c_samples/*
+!data/raw/c_samples/c_hand_01.jpg
+!data/processed/
+data/processed/*
+!data/processed/c_sample/
+data/processed/c_sample/*
+!data/processed/c_sample/manifest.csv
+!data/processed/c_sample/landmarks.json
 
 models/*
+
+# NIMBLE model assets are large external files; regenerate outputs locally.
+NIMBLE_model/assets/
+NIMBLE_model/__pycache__/
+NIMBLE_model/output/rand_*
 
 venv/
 .venv/

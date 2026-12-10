@@ -20,7 +20,7 @@ def main():
             if actual != expected:
                 raise AssertionError(f"{sample['image_id']} / {method}: {actual} != {expected}")
             checked += 1
-    print(f'{len(fixture["samples"])} gesture samples: {checked} interface checks passed.')
+    print(f'共 {len(fixture["samples"])} 个手势样本，{checked} 项接口检查通过。')
 
 
 if __name__ == '__main__':

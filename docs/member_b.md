@@ -132,7 +132,7 @@ MPLCONFIGDIR=data/processed/matplotlib PYTHONPATH=src .venv/bin/python scripts/v
 
 已将全部 189 个成功匹配的开发组目标分别转换为真实 MediaPipe protobuf 对象，并与缓存字典输入比较；两种方法输出全部一致。另有 4 个交付样本、共 8 项接口检查通过，5 项自动化测试也全部通过。`pip check` 未发现依赖冲突。
 
-上述检查验证了输入表示的一致性。成员 A 的摄像头程序已在 `src/gesture_recognition/tracking/camera.py`；当前环境可以加载该入口，但因缺少 `models/hand_landmarker.task` 且未执行真实摄像头测试，实际帧处理、镜像左右手标签、双手结果是否贴对手仍需验收。该项是当前未完成的主要验收工作。
+上述检查验证了输入表示的一致性。成员 A 的摄像头程序已在 `src/gesture_recognition/tracking/camera.py`；已下载并核验 `models/hand_landmarker.task`，完成保存图像上的视频检测接口及分类导出联调；当前环境没有可用摄像头设备，因此镜像左右手标签、连续运动和真实双手显示仍需实机验收。该项是当前未完成的主要验收工作。
 
 ## 七、环境与复现步骤
 
@@ -207,3 +207,46 @@ PYTHONPATH=src .venv/bin/python scripts/review_development.py --split test
 
 
 提交版本已将代码注释、帮助说明和错误提示统一为中文，因此源文件字节哈希与原始冻结快照不同。分类规则、检测参数与数据未改变；已逐项复核开发组和测试组的全部预测及汇总，均与原始冻结结果一致。历史冻结记录保留原样。
+
+
+## 九、跟踪与分类联调记录（2026 年 12 月 10 日）
+
+本次从团队 `feature/stage1` 集成分支开展联调。跟踪代码原来仅在绘制时调用分类器，保存的 JSON 没有预测类别。现将逐手分类集中到 `classify_sample`，在每只手中新增可选 `gesture` 字段，显示与导出读取同一结果。未启用分类器时不写入该字段，原有关键点字段与坐标约定不变。
+
+`draw_sample` 按当前检测顺序传入对应关键点和分类标签，手数不一致时明确报错。无手帧不复用前一帧标签。`hand_index` 仍仅表示当前帧顺序，不代表跨帧跟踪编号。
+
+| 验证项 | 结果与范围 |
+| --- | --- |
+| 四类输入与共享接口 | 4 个已保存样本、8 项检查通过 |
+| 双手不同手势及顺序交换 | 使用构造的检测结果，位置法和夹角法均保持逐手对应；绘制调用已核验 |
+| 无手帧 | 不调用绘制，不沿用前一帧结果 |
+| 保存与重算 | 导出图像与输入一致，JSON 预测与同组关键点离线重算一致 |
+| 禁用分类与手数不一致 | 清除旧预测；绘制手数不一致时拒绝处理 |
+| 自动化测试 | 原有 5 项加新增 5 项，共 10 项通过 |
+| 真实检测模型兼容性 | MediaPipe 0.10.21、OpenCV 4.10.0、Python 3.12，在 CPU 上完成视频模式检测 |
+| 保存图像的视频接口 | 使用仓库的 c_hand_01.jpg 作为两帧输入，两帧均检测到一只手；分类、叠加和导出链路通过 |
+| 实时摄像头验收 | 当前环境没有摄像头设备，仍待实机测试 |
+
+构造双手样例只验证程序对应关系，不能证明检测模型在真实双手场景的效果。同一图像重复两帧只验证视频接口，不能证明连续运动跟踪效果。实时跟踪模块使用 Tasks 视频模型及 0.6 检测阈值，离线实验使用 Solutions 静态检测及 0.5 阈值；原测试正确率不能直接视为实时摄像头正确率。本次未修改冻结分类函数。
+
+复现离线联调：
+
+```bash
+export PYTHONPATH=src
+export MPLCONFIGDIR=data/processed/matplotlib
+python scripts/download_assets.py --assets camera
+python -m unittest discover -s tests -v
+python scripts/verify_classifier_interface.py
+python scripts/verify_tracking_pipeline.py
+python scripts/verify_tracking_pipeline.py --method position
+```
+
+脚本使用仓库已有保存图像，不访问摄像头。可用 `--image` 指定其他图像；结果保存于受 Git 忽略的 `data/processed/tracking_integration/`。若未检测到手则明确失败，不将空结果当作分类验证通过。
+
+实机验收时运行：
+
+```bash
+python -m gesture_recognition.tracking.camera --classifier gesture_recognition.classification:classify_gesture
+```
+
+依次检查无手、本人左手、本人右手、双手不同手势、双手移出画面，并保存同名图像与 JSON。检查每只手的 `gesture` 与显示标签一致，关键点复画对应原图。左右手标签须用实际左右手核对；必要时使用 `--swap-handedness`，改变镜像设置后重新核对。

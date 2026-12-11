@@ -4,7 +4,7 @@
 
 ## Windows PowerShell 运行
 
-在仓库根目录运行，先按根目录的环境说明安装依赖并激活环境。以下命令中的 python 应指向已安装 OpenCV 和 MediaPipe 的项目环境。当前模块已在 Python 3.11、MediaPipe 0.10.32、OpenCV 4.11 下验证离线流程；根目录配置的 Python 3.10、MediaPipe 0.10.21 组合仍需核验。
+在仓库根目录运行，先按根目录的环境说明安装依赖并激活 A、B 共用环境。当前统一配置为 Python 3.12、MediaPipe 0.10.21、OpenCV-contrib 4.10.0.84。此组合与历史离线验证所用的 Python 3.11、MediaPipe 0.10.32、OpenCV 4.11 不同；统一配置下仍需完成实际摄像头验收。
 
 ```powershell
 $env:PYTHONPATH = (Join-Path (Get-Location) 'src')

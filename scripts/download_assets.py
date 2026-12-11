@@ -139,7 +139,7 @@ def prepare_hagrid(archive, force=False):
         )
 
     sys.path.insert(0, str(ROOT / "src"))
-    from src.gesture_recognition.prepare_hagrid import prepare
+    from gesture_recognition.prepare_hagrid import prepare
 
     prepare(
         archive,

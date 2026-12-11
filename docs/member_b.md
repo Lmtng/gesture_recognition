@@ -136,7 +136,7 @@ MPLCONFIGDIR=data/processed/matplotlib PYTHONPATH=src .venv/bin/python scripts/v
 
 ## 七、环境与复现步骤
 
-团队 Conda 配置指定 Python 3.10；本次本地 `.venv` 使用现有 Python 3.12。依赖使用 `opencv-contrib-python==4.10.0.84`，该包提供 `cv2` 并满足 MediaPipe 需要，避免两个 OpenCV 包互相覆盖。
+项目现统一配置 A、B 使用 Python 3.12；本次本地 `.venv` 使用现有 Python 3.12。依赖使用 `opencv-contrib-python==4.10.0.84`，该包提供 `cv2` 并满足 MediaPipe 需要，避免两个 OpenCV 包互相覆盖。
 
 从仓库根目录运行。Linux/macOS 使用 `export PYTHONPATH=src`；PowerShell 使用 `$env:PYTHONPATH = "src"`。
 

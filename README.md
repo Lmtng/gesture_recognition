@@ -146,7 +146,7 @@ gesture_recognition/
 - 图像宽度和高度
 - 是否经过镜像
 - 左手或右手标签
-- 每个关键点的编号及 x、`y`、`z` 坐标
+- 每个关键点的编号及 `x`、`y`、`z` 坐标
 - 数据类别和人员分组（适用时）
 
 具体字段以代码实现和数据说明为准，并记录在 data/README.md。 
@@ -170,7 +170,7 @@ gesture_recognition/
 三维姿态拟合实验应注明图像尺寸、有效对应点、模型参数和平均像素误差，并保留调整前后的对照结果。
 
 ## 环境搭建
-项目提供 Conda 和 pip/venv 两种环境配置。建议团队统一选择一种主要方式，并保持依赖版本一致。
+A、B 共用 Python 3.12 环境；Conda 配置固定 Python 版本，Conda 与 pip/venv 均从 requirements.txt 安装相同版本的依赖。C 的 NIMBLE 使用单独的 Python 3.8.20 环境，详见成员 C 实验记录。
 方式一：Conda
 ```bash
 conda env create -f environment.yml
@@ -186,7 +186,7 @@ conda env update -f environment.yml --prune
 
 Windows PowerShell：
 ```bash
-py -3.10 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt

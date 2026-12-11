@@ -1,4 +1,4 @@
-"""Run from the repository with PYTHONPATH=src. Press S to export, R to record."""
+"""从仓库根目录设置 PYTHONPATH=src 后运行。按 S 导出，按 R 录像。"""
 import argparse
 import importlib
 import json
@@ -17,7 +17,7 @@ WINDOW = "zqq - Hand Tracking"
 
 
 def make_sample(result, frame, mirrored, swap_handedness, timestamp_ms):
-    """All landmarks refer to the exact saved frame, before drawing overlays."""
+    """所有关键点均对应绘制叠加内容之前的原始保存帧。"""
     hands = []
     for index, landmarks in enumerate(result.hand_landmarks):
         category = result.handedness[index][0]
@@ -46,6 +46,28 @@ def make_sample(result, frame, mirrored, swap_handedness, timestamp_ms):
     }
 
 
+def classify_sample(sample, classifier):
+    """为当前帧逐手保存分类结果，供显示与导出共同使用。"""
+    for hand in sample["hands"]:
+        # 每帧重新计算，不把上一帧的结果沿用到本帧。
+        hand.pop("gesture", None)
+        if classifier is not None:
+            hand["gesture"] = str(classifier(
+                hand["landmarks"], sample["width"], sample["height"]))
+    return sample
+
+
+def draw_sample(display, sample, landmarks_per_hand):
+    """按检测顺序绘制每只手及其自身的分类结果。"""
+    if len(sample["hands"]) != len(landmarks_per_hand):
+        raise ValueError("样本手数与绘制关键点组数不一致")
+    for hand, landmarks in zip(sample["hands"], landmarks_per_hand):
+        label = hand["handedness"]
+        if "gesture" in hand:
+            label += " / " + hand["gesture"]
+        draw_hand(display, landmarks, label)
+
+
 def save_sample(frame, sample, directory):
     directory.mkdir(parents=True, exist_ok=True)
     name = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -54,7 +76,7 @@ def save_sample(frame, sample, directory):
     temporary_json = json_path.with_suffix(".json.tmp")
     success, encoded = cv2.imencode(".png", frame)
     if not success:
-        raise RuntimeError("Failed to encode the sample image")
+        raise RuntimeError("样例图像编码失败")
     payload = dict(sample, image_file=image_path.name)
     try:
         encoded.tofile(str(image_path))
@@ -64,7 +86,7 @@ def save_sample(frame, sample, directory):
         image_path.unlink(missing_ok=True)
         temporary_json.unlink(missing_ok=True)
         raise
-    print(f"Saved sample: {json_path}", flush=True)
+    print(f"已保存样例： {json_path}", flush=True)
     return json_path
 
 
@@ -74,11 +96,11 @@ def main():
     parser.add_argument("--model", type=Path, default=ROOT / "models/hand_landmarker.task")
     parser.add_argument("--output", type=Path, default=ROOT / "data/processed/zqq")
     parser.add_argument("--no-mirror", action="store_true")
-    parser.add_argument("--swap-handedness", action="store_true", help="Swap labels after checking your physical left/right hand")
-    parser.add_argument("--classifier", help="B's function as package.module:function; receives landmarks, width, height")
+    parser.add_argument("--swap-handedness", action="store_true", help="核对实际左右手后交换标签")
+    parser.add_argument("--classifier", help="分类函数路径：package.module:function，接收关键点、宽、高")
     args = parser.parse_args()
     if not args.model.is_file():
-        parser.error(f"Missing model: {args.model}")
+        parser.error(f"缺少模型： {args.model}")
     classify = None
     if args.classifier:
         module, function = args.classifier.split(":", 1)
@@ -97,7 +119,7 @@ def main():
     recording_path = None
     try:
         if not capture.isOpened():
-            raise RuntimeError(f"Cannot open camera {args.camera}")
+            raise RuntimeError(f"无法打开摄像头 {args.camera}")
         capture.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
         capture.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
         cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL)
@@ -108,7 +130,7 @@ def main():
             while True:
                 ok, frame = capture.read()
                 if not ok:
-                    raise RuntimeError("Camera opened but frame reading failed")
+                    raise RuntimeError("摄像头已打开，但读取图像失败")
                 if not args.no_mirror:
                     frame = cv2.flip(frame, 1)
                 timestamp = max(previous_timestamp + 1, int((time.perf_counter() - start) * 1000))
@@ -116,12 +138,9 @@ def main():
                 image = mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
                 result = landmarker.detect_for_video(image, timestamp)
                 sample = make_sample(result, frame, not args.no_mirror, args.swap_handedness, timestamp)
+                classify_sample(sample, classify)
                 display = frame.copy()
-                for hand, landmarks in zip(sample["hands"], result.hand_landmarks):
-                    label = hand["handedness"]
-                    if classify:
-                        label += " / " + str(classify(hand["landmarks"], sample["width"], sample["height"]))
-                    draw_hand(display, landmarks, label)
+                draw_sample(display, sample, result.hand_landmarks)
                 status = f"Hands: {len(sample['hands'])} | S: save | R: record | Q: quit"
                 if writer is not None:
                     status += " | REC"
@@ -137,14 +156,14 @@ def main():
                     if writer is not None:
                         writer.release()
                         writer = None
-                        print(f"Recording saved: {recording_path}", flush=True)
+                        print(f"录像已保存： {recording_path}", flush=True)
                     else:
                         args.output.mkdir(parents=True, exist_ok=True)
                         recording_path = args.output / (datetime.now().strftime("%Y%m%d_%H%M%S_%f") + ".avi")
                         writer = cv2.VideoWriter(str(recording_path), cv2.VideoWriter_fourcc(*"MJPG"), 20.0, (sample["width"], sample["height"]))
                         if not writer.isOpened():
-                            raise RuntimeError("Cannot create video recording")
-                        print(f"Recording: {recording_path}", flush=True)
+                            raise RuntimeError("无法创建录像")
+                        print(f"正在录像： {recording_path}", flush=True)
     finally:
         if writer is not None:
             writer.release()

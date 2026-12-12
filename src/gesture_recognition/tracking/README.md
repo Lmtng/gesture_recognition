@@ -43,7 +43,7 @@ python -m gesture_recognition.tracking.redraw '.\data\processed\zqq\实际文件
 python -m gesture_recognition.tracking.camera --classifier gesture_recognition.classification:classify_gesture
 ```
 
-未传 `--classifier` 时画面仅显示手侧和关键点。当前接口样例验证已通过；摄像头实际运行仍需要 `models/hand_landmarker.task` 和可用摄像头。
+未传 `--classifier` 时画面仅显示手侧和关键点。启用分类器后，每只手的 JSON 记录增加 `gesture` 字段，窗口与导出使用同一分类结果。未启用分类器时不包含该字段。接口、保存重算与构造双手联调检查已通过；实际摄像头仍需模型和可用设备。详见 `docs/member_b.md` 的联调记录。
 
 ## 场景验收记录
 
@@ -78,10 +78,20 @@ python -m gesture_recognition.tracking.camera --classifier gesture_recognition.c
 ```powershell
 git status
 git add src/gesture_recognition/tracking
-git commit -m "Add zqq camera tracking and landmark export"
+git commit -m "完善摄像头跟踪与关键点导出"
 git push -u origin feature/zqq
 ```
 
 推送后在 GitHub 发起该分支到 main 的 Pull Request，邀请组员检查。数据与模型按仓库现有规则留在本地。
 
 
+
+
+## 离线分类联调
+
+```powershell
+python -m unittest discover -s tests -v
+python scripts/verify_tracking_pipeline.py
+```
+
+该脚本用已保存图像测试真实检测模型、逐手分类、骨架绘制和 JSON 导出，不调用摄像头。不会替代上表的实机验收。检测模型下载后，已在本项目固定的 MediaPipe 0.10.21、OpenCV 4.10.0 和本地 Python 3.12 环境中验证；Python 3.10 环境仍需独立验证。
